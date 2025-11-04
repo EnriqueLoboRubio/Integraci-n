@@ -1,5 +1,6 @@
 package com.iia.integracion.tareas;
 
+import com.iia.integracion.model.ComandasSingleton;
 import com.iia.integracion.model.mensaje.Mensaje;
 import com.iia.integracion.model.mensaje.MensajeFragmento;
 import com.iia.integracion.model.slot.Slot;
@@ -22,9 +23,11 @@ import org.w3c.dom.NodeList;
  * @author tinog
  */
 public class Splitter extends Tarea {
+    
+    private ComandasSingleton comandasSingleton = ComandasSingleton.obtener();
 
     public Splitter(List<Slot> entradas, List<Slot> salidas, String xPathEspression) {
-        super(entradas, salidas, xPathEspression);
+        super(entradas, salidas, xPathEspression);        
     }
 
     @Override
@@ -32,6 +35,9 @@ public class Splitter extends Tarea {
         try {
             Mensaje msg = entradas.getFirst().leerSlot();
             Document doc = msg.getCuerpo();
+            
+            //Añadir mensaje
+            comandasSingleton.addMensaje(msg.getId());
 
             XPathFactory xPathFactory = XPathFactory.newInstance();
             XPath xpath = xPathFactory.newXPath();
@@ -39,7 +45,13 @@ public class Splitter extends Tarea {
 
             for (int i = 0; i < nodes.getLength(); i++) {
                 Node node = nodes.item(i);
-                Mensaje fragmento = new MensajeFragmento(crearDocumentoDesdeNodo(node));
+                
+                //Cambio para que todos los fragmentos mantengan el mismo id del mensaje original
+                MensajeFragmento fragmento = new MensajeFragmento(msg, crearDocumentoDesdeNodo(node));   
+                
+                //Asociar el mensaje orginal con sus fragmentos
+                comandasSingleton.addMensajeFragmento(msg.getId(), fragmento.getIdFragment());
+                
                 System.out.println(fragmento.toString());
                 salidas.getFirst().escribirSlot(fragmento);
             }
