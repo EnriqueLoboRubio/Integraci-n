@@ -13,13 +13,19 @@ public class Mensaje {
 
     protected UUID id;
     protected UUID idCorrelator;
-    protected Document cuerpo;
+    protected Document cuerpo;        
 
     public Mensaje(Document cuerpo) {
         this.id = UUID.randomUUID();
         this.idCorrelator = null;
         this.cuerpo = cuerpo;
     }
+    
+    public Mensaje(Document cuerpo, UUID id) {
+        this.id = id;
+        this.idCorrelator = null;
+        this.cuerpo = cuerpo;
+    }    
 
     public UUID getId() {
         return id;

@@ -10,13 +10,19 @@ import java.util.UUID;
  *
  * @author tinog
  */
-public class ComandasSingleton {
+public final class ComandasSingleton {
 
     /**
      * UUID: id del mensaje original 
      */
-    public static Map<UUID, List<UUID>> comandas = new HashMap<UUID, List<UUID>>();
+    private final static ComandasSingleton comandasSingleton = new ComandasSingleton();
+    private static Map<UUID, List<UUID>> comandas = new HashMap<UUID, List<UUID>>();
+    
+    public static ComandasSingleton obtener(){
+        return comandasSingleton;
+    }
 
+    //***
     public static Map<UUID, List<UUID>> getInstancia() {
         return comandas;
     }
@@ -34,5 +40,22 @@ public class ComandasSingleton {
 
     public static boolean addMensajeFragmento(UUID id, UUID idFragmento) {
         return comandas.get(id).add(idFragmento);
+    }
+    
+    /**
+     * 
+     * @param id del mensaje original
+     * @return devuelve el número de fragmentos del mensaje original
+     */
+    public static int getNumFragmentos(UUID id){
+        return comandas.get(id).size();
+    }
+    
+    /**
+     * Una vez se escribe el mensaje en el camarero se borra del sistema ??
+     * @param id del mensaje original    
+     */
+    public static void deleteMensaje(UUID id){
+        comandas.remove(id);
     }
 }
