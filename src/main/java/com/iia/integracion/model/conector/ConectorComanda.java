@@ -2,8 +2,10 @@ package com.iia.integracion.model.conector;
 
 import com.iia.integracion.model.mensaje.Mensaje;
 import com.iia.integracion.model.puerto.Puerto;
+import com.iia.integracion.model.puerto.PuertoEntrada;
 import java.io.File;
 import java.io.IOException;
+import java.util.UUID;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -13,9 +15,10 @@ import org.xml.sax.SAXException;
 public class ConectorComanda extends Conector {
 
     /**
-     * 
+     *
      * @param puerto puerto de entrada
-     * @param directorioPolling directorio donde se encuentran las distintas comandas
+     * @param directorioPolling directorio donde se encuentran las distintas
+     * comandas
      */
     public ConectorComanda(Puerto puerto, String directorioPolling) {
         super(puerto, directorioPolling);
@@ -23,7 +26,7 @@ public class ConectorComanda extends Conector {
 
     @Override
     public void ejecuta() {
-        File directory = new File(directorioPolling);
+        File directory = new File(Polling);
         File[] files = directory.listFiles();
 
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -43,7 +46,14 @@ public class ConectorComanda extends Conector {
                 System.getLogger(ConectorComanda.class.getName()).log(System.Logger.Level.ERROR, (String) "Error de entrada salida al parsear un fichero a documento en ConectorComanda", ex);
             }
             document.getDocumentElement().normalize();
-            puerto.ejecuta(new Mensaje(document));
+            Mensaje msg = new Mensaje(document);
+            UUID i = UUID.fromString(document.getElementsByTagName("order_id").item(0).getTextContent());
+            msg.setId(i);
+            if (puerto instanceof PuertoEntrada) {
+                ((PuertoEntrada) puerto).ejecutaEscritura(msg);
+            } else {
+                System.err.println("Error en el tipo del puerto entrada...");
+            }
         }
 
     }
